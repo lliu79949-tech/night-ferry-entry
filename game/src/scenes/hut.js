@@ -3,7 +3,7 @@
 
 import {
   PALETTE, VIEW, gradientRect, radialGlow, ellipse, polygon, roundedRect,
-  woodBoards, woodPlanks, windowLight, seededRandom,
+  woodBoards, woodPlanks, windowLight, seededRandom, lightPool, dustMotes,
 } from '../paint.js';
 import { drawTam, drawTamSpectacles, drawCat, groundShadow } from '../actors.js';
 import { FLAG, has } from '../state.js';
@@ -74,7 +74,9 @@ function paintHutBack(g, t, state) {
   g.moveTo(420, 80);
   g.lineTo(420 + sway, 150);
   g.stroke();
-  radialGlow(g, 420 + sway, 176, 330, 'rgba(255,184,77,0.55)', 0.5);
+  radialGlow(g, 420 + sway, 176, 360, 'rgba(255,184,77,0.6)', 0.58);
+  lightPool(g, 420 + sway, 606, 300, 46, 'rgba(255,190,100,0.4)', 0.4);
+  dustMotes(g, 300, 190, 240, 330, 42, t, 271);
   g.fillStyle = '#2e2a26';
   polygon(g, [[398 + sway, 150], [442 + sway, 150], [434 + sway, 168], [406 + sway, 168]], '#2e2a26');
   const flame = 0.9 + 0.1 * Math.sin(t * 8.7) * Math.sin(t * 3.9);
@@ -95,6 +97,21 @@ function paintHutWindow(g, t) {
   const w = 196;
   const h = 220;
   gradientRect(g, x, y, w, h, [[0, '#1d3355'], [1, '#33507a']]);
+  // Stars and far-bank windows through the glass.
+  const starRand = seededRandom(281);
+  g.fillStyle = 'rgba(232,238,252,0.85)';
+  for (let i = 0; i < 26; i++) {
+    g.globalAlpha = 0.3 + starRand() * 0.7;
+    g.beginPath();
+    g.arc(x + 8 + starRand() * (w - 16), y + 8 + starRand() * 110, 1.2, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.globalAlpha = 1;
+  for (const [wx, wy] of [[x + 26, y + 158], [x + 158, y + 150], [x + 120, y + 166]]) {
+    g.fillStyle = 'rgba(255,205,120,0.95)';
+    g.fillRect(wx, wy, 6, 8);
+    radialGlow(g, wx + 3, wy + 4, 20, 'rgba(255,184,77,0.6)', 0.45);
+  }
   ellipse(g, x + 138, y + 52, 24, 24, PALETTE.moonCream);
   radialGlow(g, x + 138, y + 52, 90, 'rgba(244,234,210,0.5)', 0.45);
   g.fillStyle = '#16263f';
@@ -173,7 +190,8 @@ function paintStove(g, t, state) {
   roundedRect(g, x + 34, 408, 124, 128, 12);
   g.fill();
   const fireFlicker = 0.88 + 0.12 * Math.sin(t * 9.7) * Math.sin(t * 5.3);
-  radialGlow(g, x + 96, 472, 130, 'rgba(255,140,50,0.65)', 0.55 * fireFlicker);
+  radialGlow(g, x + 96, 472, 190, 'rgba(255,140,50,0.7)', 0.68 * fireFlicker);
+  lightPool(g, x + 130, 614, 230, 40, 'rgba(255,150,60,0.55)', 0.55 * fireFlicker);
   for (let i = 0; i < 5; i++) {
     const fx = x + 52 + i * 22;
     const fh = (44 + 20 * Math.sin(t * 6 + i * 1.9)) * fireFlicker;
@@ -208,11 +226,11 @@ function paintStove(g, t, state) {
   g.arc(kx, ky - 44, 26, Math.PI * 1.05, Math.PI * 1.95);
   g.stroke();
   ellipse(g, kx, ky - 58, 8, 5, '#2c333e');
-  for (let i = 0; i < 3; i++) {
-    const p = (t * 0.35 + i / 3) % 1;
+  for (let i = 0; i < 5; i++) {
+    const p = (t * 0.35 + i / 5) % 1;
     ellipse(
-      g, kx + 64 + Math.sin(p * 7 + i) * 7, ky - 62 - p * 56,
-      5 + p * 11, 4 + p * 8, `rgba(235,242,250,${0.4 * (1 - p)})`,
+      g, kx + 64 + Math.sin(p * 7 + i) * 9, ky - 62 - p * 74,
+      6 + p * 15, 5 + p * 11, `rgba(235,242,250,${0.5 * (1 - p)})`,
     );
   }
   // The wick drying on the stove rail, once placed there.
@@ -318,6 +336,21 @@ function paintWallPicture(g) {
   g.lineTo(836, 196);
   g.stroke();
   ellipse(g, 836, 192, 4, 5, '#ffd98a');
+  // Birds and sun-path glitter in the painting, gilt inner edge.
+  g.strokeStyle = 'rgba(50,36,50,0.8)';
+  g.lineWidth = 2;
+  for (const [bx, by] of [[762, 190], [788, 180], [852, 176]]) {
+    g.beginPath();
+    g.moveTo(bx - 7, by);
+    g.quadraticCurveTo(bx - 2, by - 5, bx, by);
+    g.quadraticCurveTo(bx + 2, by - 5, bx + 7, by);
+    g.stroke();
+  }
+  g.fillStyle = 'rgba(255,220,160,0.55)';
+  for (let i = 0; i < 7; i++) g.fillRect(820 + (i % 3) * 9 - 6, 244 + i * 3.4, 12 - (i % 3) * 2, 1.8);
+  g.strokeStyle = 'rgba(255,230,170,0.5)';
+  g.lineWidth = 2;
+  g.strokeRect(732, 164, 156, 106);
 }
 
 function paintTable(g, t, state) {
@@ -374,7 +407,26 @@ function paintRugAndCat(g, t, state) {
     g.ellipse(640, 608, r, r * 0.185, 0, 0, Math.PI * 2);
     g.stroke();
   }
-  drawCat(g, 640, 606, t, state.catAwakeUntil > t);
+  // Marmalade asleep on her cushion by the door, deputy ferryman on duty.
+  ellipse(g, 1082, 614, 66, 17, '#7a3b34');
+  ellipse(g, 1082, 609, 58, 14, '#8e4a3c');
+  g.strokeStyle = 'rgba(242,228,196,0.4)';
+  g.lineWidth = 2.4;
+  g.beginPath();
+  g.ellipse(1082, 610, 48, 11, 0, 0, Math.PI * 2);
+  g.stroke();
+  drawCat(g, 1082, 612, t, state.catAwakeUntil > t);
+  if (!(state.catAwakeUntil > t)) {
+    g.fillStyle = 'rgba(220,232,248,0.85)';
+    g.textAlign = 'left';
+    for (let i = 0; i < 3; i++) {
+      const p = (t * 0.22 + i / 3) % 1;
+      g.globalAlpha = 0.85 * (1 - p);
+      g.font = `italic bold ${15 + p * 13}px Georgia, serif`;
+      g.fillText('z', 1046 + p * 22, 566 - p * 44);
+    }
+    g.globalAlpha = 1;
+  }
 }
 
 function paintHutFront(g, t) {
@@ -422,8 +474,8 @@ function hutHotspots(state) {
       },
     },
     {
-      id: 'cat', name: 'Marmalade the cat', x: 572, y: 548, w: 140, h: 72,
-      stand: { x: 560, y: 618 }, verb: 'Stroke',
+      id: 'cat', name: 'Marmalade the cat', x: 1014, y: 544, w: 140, h: 76,
+      stand: { x: 996, y: 618 }, verb: 'Stroke',
       action(api) {
         state.catAwakeUntil = api.time + 4;
         api.sound('catPurr');

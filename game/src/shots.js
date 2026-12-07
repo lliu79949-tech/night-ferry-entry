@@ -42,7 +42,7 @@ export function applyShot(game, shotName) {
     for (const f of [FLAG.metTam, FLAG.knowsLantern, FLAG.tookHook, FLAG.gotSpectacles]) setFlag(state, f);
     giveItem(state, 'hook');
     giveItem(state, 'spectacles');
-    state.wren = { x: 1056, y: 612, facing: -1, walking: false, walkPhase: 0 };
+    state.wren = { x: 176, y: 612, facing: 1, walking: false, walkPhase: 0 };
     game.dialogue.choices = [
       { label: '“Your spectacles, Tam. High shelf, just like you said.”', run() {} },
       { label: '“Tell me about the lantern.”', run() {} },

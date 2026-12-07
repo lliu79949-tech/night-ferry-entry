@@ -70,6 +70,20 @@ export function drawWren(g, x, y, scale, facing, walkPhase, t, pose = 'stand') {
   roundedRect(g, 8, -84, 13, 12, 3);
   g.stroke();
 
+  // Warm rim light down the coat's lit edge and the hat brim.
+  g.strokeStyle = 'rgba(255,226,160,0.85)';
+  g.lineWidth = 3;
+  g.lineCap = 'round';
+  g.beginPath();
+  g.moveTo(17, -128);
+  g.quadraticCurveTo(24, -88, 26, -52);
+  g.stroke();
+  g.strokeStyle = 'rgba(190,215,245,0.7)';
+  g.lineWidth = 2.4;
+  g.beginPath();
+  g.arc(0, -154, 16.5, -0.5, 0.45);
+  g.stroke();
+
   // Arms: swinging while walking, raised when reaching, forward when carrying.
   g.strokeStyle = '#d99f35';
   g.lineWidth = 11;

@@ -4,6 +4,7 @@
 import {
   PALETTE, VIEW, gradientRect, radialGlow, ellipse, polygon, blobPath,
   woodPlanks, mistBand, starField, paintMoon, moonGlitter, windowLight, signBoard, seededRandom,
+  lightPool, waterReflection,
 } from '../paint.js';
 import { drawGull, groundShadow } from '../actors.js';
 import { FLAG, has } from '../state.js';
@@ -47,7 +48,7 @@ function paintDockBack(g, t, state) {
     const ph = 26 + rand() * 40;
     polygon(g, [[px - 9, py], [px, py - ph], [px + 9, py]], '#0f1f36');
   }
-  for (const [wx, wy] of [[1052, 338], [1096, 346], [1148, 334], [330, 344]]) {
+  for (const [wx, wy] of [[1052, 338], [1096, 346], [1148, 334], [330, 344], [470, 338], [612, 346], [758, 336], [902, 344], [1206, 340], [196, 348]]) {
     g.fillStyle = 'rgba(255,205,120,0.9)';
     g.fillRect(wx, wy, 7, 9);
     radialGlow(g, wx + 3, wy + 4, 26, 'rgba(255,184,77,0.6)', 0.4);
@@ -58,6 +59,9 @@ function paintDockBack(g, t, state) {
     [0, '#1d3d63'], [0.35, PALETTE.riverDark], [1, '#0a1a30'],
   ]);
   moonGlitter(g, 210, 366, 540, t, 47);
+  // Ferry cabin windows and stern lantern trembling on the water.
+  for (const wx of [787, 829, 871, 909]) waterReflection(g, wx, 462, 548, 20, t, 300 + wx);
+  waterReflection(g, 974, 452, 540, 16, t, 1300);
   g.strokeStyle = 'rgba(140,180,220,0.16)';
   g.lineWidth = 2;
   for (let i = 0; i < 26; i++) {
@@ -87,6 +91,10 @@ function paintDockBack(g, t, state) {
     g.fillRect(px, 500, 18, 66);
     ellipse(g, px + 9, 500, 10, 4, '#54381c');
   }
+  // Warm light spilling from the hut window and door across the planks.
+  lightPool(g, 168, 562, 190, 42, 'rgba(255,176,84,0.55)', 0.5);
+  lightPool(g, 252, 548, 120, 30, 'rgba(255,196,110,0.6)', 0.55);
+  lightPool(g, 1163, 552, 86, 24, 'rgba(255,176,84,0.45)', 0.4);
 
   paintCratesAndProps(g, t, state);
   paintSignpost(g);
@@ -490,6 +498,8 @@ function paintBellPost(g, t) {
 
 function paintDockFront(g, t, state) {
   mistBand(g, 586, 54, t * 0.7, 0.13, 113);
+  mistBand(g, 648, 66, t * 0.55, 0.17, 127);
+  gradientRect(g, 0, 640, VIEW.width, 80, [[0, 'rgba(150,175,205,0)'], [1, 'rgba(150,175,205,0.14)']]);
   // Foreground post silhouettes framing the shot.
   g.fillStyle = 'rgba(10,16,30,0.85)';
   g.fillRect(-14, 430, 34, 290);

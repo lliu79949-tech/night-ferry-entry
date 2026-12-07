@@ -4,6 +4,7 @@
 import {
   PALETTE, VIEW, gradientRect, radialGlow, ellipse, polygon, roundedRect,
   woodPlanks, mistBand, starField, paintMoon, moonGlitter,
+  waterReflection, dustMotes, lightPool, seededRandom,
 } from '../paint.js';
 import { groundShadow } from '../actors.js';
 import { FLAG, has } from '../state.js';
@@ -40,10 +41,15 @@ function paintLanternBack(g, t, state) {
   g.fill();
   gradientRect(g, 0, 420, VIEW.width, 180, [[0, '#1d3d63'], [1, '#0a1a30']]);
   moonGlitter(g, 170, 436, 580, t, 223);
+  if (has(state, FLAG.lanternLit)) {
+    // The great lantern's own reflection, a column of amber on the river.
+    waterReflection(g, LAMP.x, 436, 580, 120, t, 1500);
+    waterReflection(g, LAMP.x, 436, 560, 52, t, 1600, '255,224,160');
+  }
   mistBand(g, 438, 52, t, 0.2, 227);
   mistBand(g, 512, 66, t * 0.75, 0.24, 229);
   // Far-bank windows.
-  for (const [wx, wy] of [[1046, 392], [1098, 400], [1150, 388], [300, 398]]) {
+  for (const [wx, wy] of [[1046, 392], [1098, 400], [1150, 388], [300, 398], [420, 390], [880, 396], [1218, 394], [150, 404]]) {
     g.fillStyle = 'rgba(255,205,120,0.9)';
     g.fillRect(wx, wy, 7, 9);
     radialGlow(g, wx + 3, wy + 4, 26, 'rgba(255,184,77,0.6)', 0.4);
@@ -128,7 +134,10 @@ function paintGreatLantern(g, t, state, lit, raised) {
 
   g.save();
   g.translate(0, lift);
-  if (lit) radialGlow(g, x, glassY + glassH / 2, 380, 'rgba(255,184,77,0.8)', 0.85);
+  if (lit) {
+    radialGlow(g, x, glassY + glassH / 2, 560, 'rgba(255,190,100,0.45)', 0.55);
+    radialGlow(g, x, glassY + glassH / 2, 380, 'rgba(255,184,77,0.85)', 0.9);
+  }
   // Cap and finial.
   g.fillStyle = '#1b2334';
   polygon(g, [[x - 128, top + 62], [x, top - 26], [x + 128, top + 62]], '#1b2334');
@@ -149,6 +158,18 @@ function paintGreatLantern(g, t, state, lit, raised) {
   }
   g.fillStyle = glassGrad;
   g.fillRect(x - 104, glassY, 208, glassH);
+  // Diagonal sheen across the glass.
+  g.save();
+  g.beginPath();
+  g.rect(x - 104, glassY, 208, glassH);
+  g.clip();
+  const sheen = g.createLinearGradient(x - 104, glassY, x + 60, glassY + glassH);
+  sheen.addColorStop(0, 'rgba(255,255,255,0.20)');
+  sheen.addColorStop(0.35, 'rgba(255,255,255,0.04)');
+  sheen.addColorStop(0.55, 'rgba(255,255,255,0)');
+  g.fillStyle = sheen;
+  g.fillRect(x - 104, glassY, 208, glassH);
+  g.restore();
   // Fresnel lens rings.
   g.strokeStyle = lit ? 'rgba(190,110,30,0.4)' : 'rgba(160,190,220,0.28)';
   g.lineWidth = 3;
@@ -231,7 +252,7 @@ function paintGreatLantern(g, t, state, lit, raised) {
     g.translate(x, glassY + glassH / 2 + lift);
     g.rotate(-0.06 + sweep);
     const grad = g.createLinearGradient(0, 0, 820, 0);
-    grad.addColorStop(0, 'rgba(255,224,160,0.4)');
+    grad.addColorStop(0, 'rgba(255,224,160,0.46)');
     grad.addColorStop(1, 'rgba(255,224,160,0)');
     g.fillStyle = grad;
     g.beginPath();
@@ -240,8 +261,34 @@ function paintGreatLantern(g, t, state, lit, raised) {
     g.lineTo(820, 190);
     g.closePath();
     g.fill();
+    // Brighter core cone inside the beam.
+    const core = g.createLinearGradient(0, 0, 820, 0);
+    core.addColorStop(0, 'rgba(255,240,200,0.34)');
+    core.addColorStop(1, 'rgba(255,240,200,0)');
+    g.fillStyle = core;
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.lineTo(820, -72);
+    g.lineTo(820, 96);
+    g.closePath();
+    g.fill();
+    // Mist motes drifting through the beam.
+    const rand = seededRandom(1700);
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 90; i++) {
+      const p = rand();
+      const mx = p * 780 + ((t * 26 + i * 37) % 60);
+      const spread = 12 + p * 130;
+      const my = (rand() - 0.5) * 2 * spread + Math.sin(t * 1.4 + i) * 5;
+      const a = 0.1 + rand() * 0.3 * (1 - p * 0.6);
+      g.fillStyle = `rgba(255,238,200,${a})`;
+      g.beginPath();
+      g.arc(mx, my, 1.2 + rand() * 2.2, 0, Math.PI * 2);
+      g.fill();
+    }
     g.restore();
   }
+  if (lit) lightPool(g, x, 606, 330, 44, 'rgba(255,190,100,0.5)', 0.5);
 }
 
 function paintCrankWheel(g, t, state) {

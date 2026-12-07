@@ -204,7 +204,8 @@ export function starField(g, x, y, w, h, count, t, seed) {
 
 /** The moon with a soft halo and a few crater shadows. */
 export function paintMoon(g, x, y, r) {
-  radialGlow(g, x, y, r * 4.2, 'rgba(244,234,210,0.55)', 0.5);
+  radialGlow(g, x, y, r * 6.4, 'rgba(244,234,210,0.4)', 0.42);
+  radialGlow(g, x, y, r * 3.6, 'rgba(244,234,210,0.65)', 0.62);
   const grad = g.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.2, x, y, r);
   grad.addColorStop(0, '#fdf6e0');
   grad.addColorStop(0.75, PALETTE.moonCream);
@@ -226,15 +227,67 @@ export function moonGlitter(g, cx, topY, bottomY, t, seed) {
   const rand = seededRandom(seed);
   g.save();
   g.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < 140; i++) {
     const p = rand();
     const y = lerp(topY, bottomY, p);
     const spread = 14 + p * 130;
     const x = cx + (rand() - 0.5) * 2 * spread + Math.sin(t * 1.6 + i) * 6;
     const w = 8 + rand() * 34 * (0.4 + p);
-    const a = (0.05 + rand() * 0.22) * (0.6 + 0.4 * Math.sin(t * 2.2 + i * 2.3));
+    const a = (0.08 + rand() * 0.3) * (0.6 + 0.4 * Math.sin(t * 2.2 + i * 2.3));
     g.fillStyle = `rgba(244,234,210,${Math.max(0, a)})`;
     g.fillRect(x - w / 2, y, w, 2.2);
+  }
+  g.restore();
+}
+
+/** A flattened pool of light lying on a floor or dock. */
+export function lightPool(g, x, y, rx, ry, colour, alpha) {
+  g.save();
+  g.globalCompositeOperation = 'lighter';
+  g.translate(x, y);
+  g.scale(1, ry / rx);
+  const grad = g.createRadialGradient(0, 0, 0, 0, 0, rx);
+  grad.addColorStop(0, colour);
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  g.globalAlpha = alpha;
+  g.fillStyle = grad;
+  g.beginPath();
+  g.arc(0, 0, rx, 0, Math.PI * 2);
+  g.fill();
+  g.restore();
+}
+
+/** Drifting dust motes inside a shaft or cone of light. */
+export function dustMotes(g, x, y, w, h, count, t, seed, colour = 'rgba(255,230,190,') {
+  const rand = seededRandom(seed);
+  g.save();
+  g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < count; i++) {
+    const mx = x + rand() * w + Math.sin(t * 0.6 + i * 1.9) * 9;
+    const my = y + ((rand() * h + t * (4 + rand() * 7)) % h);
+    const a = 0.1 + rand() * 0.32 * (0.6 + 0.4 * Math.sin(t * 1.8 + i * 2.7));
+    g.fillStyle = `${colour}${Math.max(0, a)})`;
+    g.beginPath();
+    g.arc(mx, my, 1.1 + rand() * 1.5, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.restore();
+}
+
+/** Vertical streaks of reflected light trembling on water below a bright source. */
+export function waterReflection(g, cx, topY, bottomY, halfWidth, t, seed, rgb = '255,190,100') {
+  const rand = seededRandom(seed);
+  g.save();
+  g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 70; i++) {
+    const p = rand();
+    const y = lerp(topY, bottomY, p);
+    const spread = halfWidth * (0.35 + p * 0.9);
+    const x = cx + (rand() - 0.5) * 2 * spread + Math.sin(t * 1.9 + i * 1.3) * 5;
+    const w = 6 + rand() * 26 * (0.4 + p);
+    const a = (0.06 + rand() * 0.24) * (1 - p * 0.55) * (0.65 + 0.35 * Math.sin(t * 2.6 + i * 2.1));
+    g.fillStyle = `rgba(${rgb},${Math.max(0, a)})`;
+    g.fillRect(x - w / 2, y, w, 2.4);
   }
   g.restore();
 }

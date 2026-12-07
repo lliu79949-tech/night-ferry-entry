@@ -54,13 +54,23 @@ function drawObjective(g, state) {
   g.save();
   g.font = 'italic 21px Georgia, serif';
   const w = g.measureText(text).width + 44;
-  g.fillStyle = 'rgba(10,16,32,0.62)';
+  radialGlow(g, 40, 36, 90, 'rgba(255,184,77,0.5)', 0.45);
+  const pillGrad = g.createLinearGradient(0, 16, 0, 56);
+  pillGrad.addColorStop(0, 'rgba(28,38,66,0.78)');
+  pillGrad.addColorStop(1, 'rgba(10,16,32,0.66)');
+  g.fillStyle = pillGrad;
   roundedRect(g, 18, 16, w, 40, 20);
   g.fill();
-  g.strokeStyle = 'rgba(242,228,196,0.35)';
+  g.strokeStyle = 'rgba(255,217,138,0.55)';
   g.lineWidth = 1.6;
   roundedRect(g, 18, 16, w, 40, 20);
   g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,0.22)';
+  g.beginPath();
+  g.moveTo(38, 19);
+  g.lineTo(18 + w - 20, 19);
+  g.stroke();
+  radialGlow(g, 40, 36, 26, 'rgba(255,184,77,0.8)', 0.8);
   ellipse(g, 40, 36, 6, 8, PALETTE.lampAmber);
   ellipse(g, 40, 38, 3, 4.4, PALETTE.lampCore);
   g.fillStyle = PALETTE.parchment;
@@ -139,9 +149,26 @@ function drawInventoryStrip(g, state, hoverItem, t) {
     const sy = STRIP.y + 10;
     const selected = state.selectedItem === itemId;
     const hovered = hoverItem === itemId;
-    g.fillStyle = selected ? 'rgba(255,184,77,0.28)' : 'rgba(242,228,196,0.08)';
+    if (hovered || selected) radialGlow(g, sx + SLOT / 2, sy + SLOT / 2, 56, 'rgba(255,196,110,0.55)', selected ? 0.6 : 0.4);
+    const slotGrad = g.createLinearGradient(0, sy, 0, sy + SLOT);
+    slotGrad.addColorStop(0, selected ? 'rgba(255,196,110,0.34)' : 'rgba(6,10,22,0.55)');
+    slotGrad.addColorStop(0.55, selected ? 'rgba(255,184,77,0.22)' : 'rgba(242,228,196,0.07)');
+    slotGrad.addColorStop(1, 'rgba(242,228,196,0.13)');
+    g.fillStyle = slotGrad;
     roundedRect(g, sx, sy, SLOT, SLOT, 12);
     g.fill();
+    // Inner shadow at the top, lit edge at the bottom.
+    g.strokeStyle = 'rgba(0,0,0,0.5)';
+    g.lineWidth = 2.4;
+    g.beginPath();
+    g.moveTo(sx + 10, sy + 2.4);
+    g.lineTo(sx + SLOT - 10, sy + 2.4);
+    g.stroke();
+    g.strokeStyle = 'rgba(255,233,184,0.28)';
+    g.beginPath();
+    g.moveTo(sx + 10, sy + SLOT - 2.4);
+    g.lineTo(sx + SLOT - 10, sy + SLOT - 2.4);
+    g.stroke();
     g.strokeStyle = selected ? PALETTE.lampAmber : hovered ? 'rgba(255,233,184,0.8)' : 'rgba(242,228,196,0.3)';
     g.lineWidth = selected ? 3 : 1.8;
     roundedRect(g, sx, sy, SLOT, SLOT, 12);
@@ -171,12 +198,26 @@ function dialogueBoxRect(dialogue) {
 function drawDialogueBox(g, dialogue, t) {
   const box = dialogueBoxRect(dialogue);
   g.save();
-  g.fillStyle = 'rgba(8,12,26,0.87)';
+  // Soft drop shadow, then a graded panel with a lit top edge.
+  g.fillStyle = 'rgba(2,4,10,0.45)';
+  roundedRect(g, box.x + 5, box.y + 8, box.w, box.h, 16);
+  g.fill();
+  const panelGrad = g.createLinearGradient(0, box.y, 0, box.y + box.h);
+  panelGrad.addColorStop(0, 'rgba(24,34,60,0.92)');
+  panelGrad.addColorStop(0.4, 'rgba(10,16,34,0.9)');
+  panelGrad.addColorStop(1, 'rgba(8,12,26,0.92)');
+  g.fillStyle = panelGrad;
   roundedRect(g, box.x, box.y, box.w, box.h, 16);
   g.fill();
-  g.strokeStyle = 'rgba(242,228,196,0.5)';
+  g.strokeStyle = 'rgba(255,217,138,0.55)';
   g.lineWidth = 2;
   roundedRect(g, box.x, box.y, box.w, box.h, 16);
+  g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,0.28)';
+  g.lineWidth = 1.6;
+  g.beginPath();
+  g.moveTo(box.x + 18, box.y + 2);
+  g.lineTo(box.x + box.w - 18, box.y + 2);
   g.stroke();
 
   if (dialogue.choices) {
@@ -202,11 +243,23 @@ function drawDialogueBox(g, dialogue, t) {
   if (!current) { g.restore(); return; }
   const speaker = SPEAKERS[current.speaker] || SPEAKERS.wren;
   if (speaker.name) {
-    g.fillStyle = speaker.colour;
     g.font = 'bold 21px Georgia, serif';
+    const nameW = g.measureText(speaker.name).width;
+    const plateGrad = g.createLinearGradient(0, box.y + 12, 0, box.y + 40);
+    plateGrad.addColorStop(0, 'rgba(255,205,120,0.3)');
+    plateGrad.addColorStop(1, 'rgba(255,184,77,0.1)');
+    g.fillStyle = plateGrad;
+    roundedRect(g, box.x + 16, box.y + 12, nameW + 36, 28, 14);
+    g.fill();
+    g.strokeStyle = 'rgba(255,217,138,0.45)';
+    g.lineWidth = 1.4;
+    roundedRect(g, box.x + 16, box.y + 12, nameW + 36, 28, 14);
+    g.stroke();
+    ellipse(g, box.x + 30, box.y + 26, 3.4, 4.6, PALETTE.lampAmber);
+    g.fillStyle = speaker.colour;
     g.textAlign = 'left';
     g.textBaseline = 'middle';
-    g.fillText(speaker.name, box.x + 26, box.y + 26);
+    g.fillText(speaker.name, box.x + 40, box.y + 27);
   }
   g.fillStyle = '#f4ecd8';
   g.font = current.speaker === 'narration' ? 'italic 25px Georgia, serif' : '25px Georgia, serif';

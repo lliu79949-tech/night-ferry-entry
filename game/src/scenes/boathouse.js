@@ -3,7 +3,7 @@
 
 import {
   PALETTE, VIEW, gradientRect, radialGlow, ellipse, polygon, roundedRect,
-  woodBoards, woodPlanks, seededRandom,
+  woodBoards, woodPlanks, seededRandom, lightPool, dustMotes,
 } from '../paint.js';
 import { groundShadow } from '../actors.js';
 import { FLAG, has } from '../state.js';
@@ -33,6 +33,7 @@ function paintBoathouseBack(g, t, state) {
   paintCabinet(g, t, state);
   paintHighShelf(g, t, state);
   paintNetAndLadder(g);
+  paintBoathouseProps(g, t);
 
   // Door back to the dock, moonlight at its edges.
   g.fillStyle = '#141c29';
@@ -95,7 +96,7 @@ function paintHighWindow(g, t) {
   g.save();
   g.globalCompositeOperation = 'lighter';
   const shaft = g.createLinearGradient(x, y, x - 260, 560);
-  shaft.addColorStop(0, 'rgba(190,215,245,0.20)');
+  shaft.addColorStop(0, 'rgba(190,215,245,0.32)');
   shaft.addColorStop(1, 'rgba(190,215,245,0)');
   g.fillStyle = shaft;
   g.beginPath();
@@ -105,7 +106,21 @@ function paintHighWindow(g, t) {
   g.lineTo(x - 300, 580);
   g.closePath();
   g.fill();
+  // A brighter core shaft inside the first.
+  const core = g.createLinearGradient(x, y, x - 200, 560);
+  core.addColorStop(0, 'rgba(215,235,252,0.22)');
+  core.addColorStop(1, 'rgba(215,235,252,0)');
+  g.fillStyle = core;
+  g.beginPath();
+  g.moveTo(x + 34, y + h);
+  g.lineTo(x + w - 34, y + h);
+  g.lineTo(x + w - 196, 580);
+  g.lineTo(x - 196, 580);
+  g.closePath();
+  g.fill();
   g.restore();
+  lightPool(g, 838, 602, 270, 42, 'rgba(170,205,240,0.5)', 0.5);
+  dustMotes(g, 700, 260, 330, 320, 40, t, 293, 'rgba(215,235,252,');
   // Dust motes in the shaft.
   const rand = seededRandom(163);
   g.fillStyle = 'rgba(220,235,250,0.5)';
@@ -296,7 +311,18 @@ function paintCabinet(g, t, state) {
     roundedRect(g, x + w / 2 - 16, y + 138, 32, 34, 5);
     g.fill();
     ellipse(g, x + w / 2, y + 152, 4.4, 5.4, '#4d3a0c');
-    radialGlow(g, x + w / 2, y + 155, 40, 'rgba(255,220,150,0.45)', 0.28 + 0.12 * Math.sin(t * 2.2));
+    radialGlow(g, x + w / 2, y + 155, 52, 'rgba(255,220,150,0.55)', 0.4 + 0.16 * Math.sin(t * 2.2));
+    // Sparkle cross on the padlock's brass.
+    const glint = 0.5 + 0.5 * Math.sin(t * 3.1);
+    g.strokeStyle = `rgba(255,248,220,${0.45 + 0.55 * glint})`;
+    g.lineWidth = 2.2;
+    const sp = 6 + glint * 7;
+    g.beginPath();
+    g.moveTo(x + w / 2 - 10 - sp, y + 146);
+    g.lineTo(x + w / 2 - 10 + sp, y + 146);
+    g.moveTo(x + w / 2 - 10, y + 146 - sp);
+    g.lineTo(x + w / 2 - 10, y + 146 + sp);
+    g.stroke();
   } else {
     // Open: shelves with bottles, tins, and the oil can until taken.
     g.fillStyle = '#1c261c';
@@ -464,6 +490,93 @@ function paintNetAndLadder(g) {
     g.moveTo(1216 - off + 14, y);
     g.lineTo(1252 - off - 14, y);
     g.stroke();
+  }
+}
+
+function paintBoathouseProps(g, t) {
+  // Life ring on the wall between net and cabinet.
+  const ringX = 540;
+  const ringY = 212;
+  g.strokeStyle = 'rgba(0,0,0,0.35)';
+  g.lineWidth = 17;
+  g.beginPath();
+  g.arc(ringX + 4, ringY + 5, 34, 0, Math.PI * 2);
+  g.stroke();
+  g.strokeStyle = '#e8dcc0';
+  g.lineWidth = 16;
+  g.beginPath();
+  g.arc(ringX, ringY, 34, 0, Math.PI * 2);
+  g.stroke();
+  g.strokeStyle = '#b83a32';
+  for (const a of [0.4, 1.97, 3.54, 5.11]) {
+    g.beginPath();
+    g.arc(ringX, ringY, 34, a, a + 0.62);
+    g.stroke();
+  }
+  g.strokeStyle = 'rgba(90,70,40,0.6)';
+  g.lineWidth = 2.4;
+  g.beginPath();
+  g.arc(ringX, ringY, 43, 0, Math.PI * 2);
+  g.stroke();
+  // Rope coil hanging on a peg.
+  g.strokeStyle = '#a8915f';
+  g.lineWidth = 7;
+  for (let i = 0; i < 3; i++) {
+    g.beginPath();
+    g.ellipse(646, 252 + i * 13, 30 - i * 5, 40 - i * 6, 0, 0, Math.PI * 2);
+    g.stroke();
+  }
+  ellipse(g, 646, 206, 6, 6, '#5d4026');
+  // Anchor leaning by the cabinet.
+  g.save();
+  g.translate(736, 612);
+  g.rotate(0.14);
+  g.strokeStyle = '#39424f';
+  g.lineWidth = 10;
+  g.lineCap = 'round';
+  g.beginPath();
+  g.moveTo(0, 0);
+  g.lineTo(0, -132);
+  g.stroke();
+  g.lineWidth = 8;
+  g.beginPath();
+  g.moveTo(-34, -108);
+  g.lineTo(34, -108);
+  g.stroke();
+  g.beginPath();
+  g.arc(0, -146, 13, 0, Math.PI * 2);
+  g.stroke();
+  g.lineWidth = 9;
+  g.beginPath();
+  g.moveTo(-44, -34);
+  g.quadraticCurveTo(-40, 2, 0, 4);
+  g.quadraticCurveTo(40, 2, 44, -34);
+  g.stroke();
+  polygon(g, [[-44, -48], [-30, -28], [-52, -24]], '#39424f');
+  polygon(g, [[44, -48], [30, -28], [52, -24]], '#39424f');
+  g.strokeStyle = 'rgba(190,215,245,0.35)';
+  g.lineWidth = 3;
+  g.beginPath();
+  g.moveTo(-4, -128);
+  g.lineTo(-4, -8);
+  g.stroke();
+  g.restore();
+  // Cobwebs in the top corners.
+  g.strokeStyle = 'rgba(210,225,242,0.4)';
+  g.lineWidth = 1.5;
+  for (const [cx, dir] of [[6, 1], [1274, -1]]) {
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 4) * Math.PI * 0.5;
+      g.beginPath();
+      g.moveTo(cx, 78);
+      g.lineTo(cx + dir * Math.cos(a) * 92, 78 + Math.sin(a) * 92);
+      g.stroke();
+    }
+    for (const r of [30, 55, 80]) {
+      g.beginPath();
+      g.arc(cx, 78, r, dir > 0 ? 0 : Math.PI * 0.5, dir > 0 ? Math.PI * 0.5 : Math.PI);
+      g.stroke();
+    }
   }
 }
 
